@@ -31,6 +31,10 @@ FORBIDDEN_STAGE2_NODES = {
     "ClassDef", "ListComp", "SetComp", "DictComp", "GeneratorExp", "Try", "Lambda",
 }
 
+FORBIDDEN_STAGE3_NODES = {
+    "ClassDef", "AsyncFunctionDef", "AsyncFor", "Yield", "YieldFrom",
+}
+
 
 def main() -> int:
     raw = sys.stdin.read()
@@ -65,13 +69,24 @@ def main() -> int:
         sol = prob["solutionCode"]
         starter = prob.get("starterCode") or ""
         concept_id = prob["conceptId"]
-        stage = 2 if (concept_id.startswith("s2-") or concept_id == "stage2-synthesis" or stage_by_concept.get(concept_id) == 2) else 1
+        if concept_id.startswith("s3-") or concept_id == "stage3-synthesis" or stage_by_concept.get(concept_id) == 3:
+            stage = 3
+        elif concept_id.startswith("s2-") or concept_id == "stage2-synthesis" or stage_by_concept.get(concept_id) == 2:
+            stage = 2
+        else:
+            stage = 1
 
         for bad_marker in ("# BUG", "# Ceiling", "# Tip:", "# Store the result"):
             if bad_marker in starter:
                 failures.append(f"[Starter Spoiler {pid}] starterCode leaks spoiler comment '{bad_marker}'")
 
-        forbidden_nodes = FORBIDDEN_STAGE1_NODES if stage == 1 else FORBIDDEN_STAGE2_NODES
+        forbidden_nodes = (
+            FORBIDDEN_STAGE1_NODES
+            if stage == 1
+            else FORBIDDEN_STAGE2_NODES
+            if stage == 2
+            else FORBIDDEN_STAGE3_NODES
+        )
         try:
             tree = ast.parse(sol)
             leaked = [type(n).__name__ for n in ast.walk(tree) if type(n).__name__ in forbidden_nodes]

@@ -20,12 +20,12 @@ export function pickAvatarColor(seed) {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
-export function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
+export function normalizeUsername(username) {
+  return String(username || '').trim().toLowerCase();
 }
 
-export function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+export function isValidUsername(username) {
+  return /^[a-z0-9._-]{3,30}$/.test(username);
 }
 
 export function hashPassword(password) {
@@ -72,7 +72,7 @@ export function getUserBySessionToken(db, rawToken) {
   if (!rawToken) return null;
   const now = Date.now();
   const row = db.queryOne(
-    `SELECT u.id, u.email, u.display_name, u.avatar_color, u.created_at, s.expires_at
+    `SELECT u.id, u.username, u.display_name, u.avatar_color, u.created_at, s.expires_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ?`,
@@ -85,11 +85,30 @@ export function getUserBySessionToken(db, rawToken) {
   }
   return {
     id: row.id,
-    email: row.email,
+    username: row.username,
     displayName: row.display_name,
     avatarColor: row.avatar_color,
     createdAt: Number(row.created_at),
   };
+}
+
+export function ensureSeedUser(db, rawUsername, password, displayName) {
+  const username = normalizeUsername(rawUsername);
+  const existing = db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
+  if (existing) return existing.id;
+  const userId = crypto.randomUUID();
+  db.run(
+    'INSERT INTO users (id, username, display_name, password_hash, avatar_color, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [
+      userId,
+      username,
+      displayName || username,
+      hashPassword(password),
+      pickAvatarColor(username),
+      Date.now(),
+    ]
+  );
+  return userId;
 }
 
 export function parseCookies(cookieHeader) {

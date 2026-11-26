@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { openDatabase } from './db.mjs';
 import { createApp } from './app.mjs';
+import { ensureSeedUser } from './auth.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -16,6 +17,7 @@ const DB_PATH = path.resolve(
 
 async function start() {
   const db = await openDatabase(DB_PATH);
+  ensureSeedUser(db, 'usuario123', 'usuario123', 'usuario123');
   const app = createApp(db);
 
   // Serve built frontend in production mode with COOP/COEP headers for Pyodide SharedArrayBuffer

@@ -23,7 +23,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   onOpenConcept,
   onOpenSynthesis,
 }) => {
-  const [stageFilter, setStageFilter] = useState<'all' | 1 | 2>('all');
+  const [stageFilter, setStageFilter] = useState<'all' | 1 | 2 | 3>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'mastered' | 'learning' | 'available' | 'locked'>('all');
   const [search, setSearch] = useState('');
   const [drawerNodeId, setDrawerNodeId] = useState<string | null>(null);
@@ -57,6 +57,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
   const stage1Filtered = useMemo(() => filteredNodes.filter((n) => n.stage === 1), [filteredNodes]);
   const stage2Filtered = useMemo(() => filteredNodes.filter((n) => n.stage === 2), [filteredNodes]);
+  const stage3Filtered = useMemo(() => filteredNodes.filter((n) => n.stage === 3), [filteredNodes]);
   const stage1Synth = useMemo(
     () => synthesisProblems.filter((p) => p.conceptId === 'stage1-synthesis'),
     [synthesisProblems]
@@ -65,6 +66,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     () => synthesisProblems.filter((p) => p.conceptId === 'stage2-synthesis'),
     [synthesisProblems]
   );
+  const stage3Synth = useMemo(
+    () => synthesisProblems.filter((p) => p.conceptId === 'stage3-synthesis'),
+    [synthesisProblems]
+  );
+  const activeStageCount = useMemo(() => new Set(nodes.map((n) => n.stage)).size, [nodes]);
 
   const drawerNode = drawerNodeId ? nodeMap.get(drawerNodeId) ?? null : null;
 
@@ -140,7 +146,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               href="#sintesis"
               className="block pl-3 py-1 text-sm text-slate-500 hover:text-slate-900 border-l-2 border-transparent"
             >
-              Síntesis E1–E2
+              Síntesis E1–E3
             </a>
             <a
               href="#como-funciona"
@@ -166,7 +172,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-mono font-semibold text-slate-500">
               <span>{nodes.length} lecciones</span>
               <span className="text-slate-300">·</span>
-              <span>2 etapas activas</span>
+              <span>{activeStageCount} etapas activas</span>
               <span className="text-slate-300">·</span>
               <span>{totalEdges} aristas de prerrequisito</span>
               <span className="text-slate-300">·</span>
@@ -183,6 +189,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                       ['all', 'Todas'],
                       [1, 'Etapa 1'],
                       [2, 'Etapa 2'],
+                      [3, 'Etapa 3'],
                     ] as const
                   ).map(([val, label]) => (
                     <button
@@ -245,6 +252,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 heading: 'ETAPA 2 · CORE PYTHON: FUNCIONES, ITERACIÓN Y COLECCIONES (L15–L30)',
                 list: stage2Filtered,
               },
+              {
+                stage: 3,
+                heading: 'ETAPA 3 · PYTHON IDIOMÁTICO, EXCEPCIONES Y DATOS (L31–L44)',
+                list: stage3Filtered,
+              },
             ]
               .filter((grp) => grp.list.length > 0)
               .map((grp) => (
@@ -303,14 +315,17 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 Retos de Síntesis (Sin pista del tema)
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                12 problemas integradores (6 por etapa) que combinan múltiples conceptos y acreditan repaso implícito FIRe al aprobarse.
+                {synthesisProblems.length} problemas integradores (6 por etapa) que combinan múltiples conceptos y acreditan repaso implícito FIRe al aprobarse.
               </p>
             </div>
 
             {[
               { title: 'Síntesis Etapa 1 · Fundamentos', items: stage1Synth },
               { title: 'Síntesis Etapa 2 · Core Python', items: stage2Synth },
-            ].map((group) => (
+              { title: 'Síntesis Etapa 3 · Python Idiomático', items: stage3Synth },
+            ]
+              .filter((group) => group.items.length > 0)
+              .map((group) => (
               <div key={group.title} className="space-y-2.5">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-pygold-700">
                   {group.title}
@@ -340,7 +355,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 {
                   num: '01',
                   title: 'Grafo de Conocimiento',
-                  body: `${nodes.length} lecciones atómicas en 2 etapas conectadas por prerrequisitos (qué desbloquea qué) y aristas de cobertura implícita (qué fundamentos refuerza cada tema avanzado).`,
+                  body: `${nodes.length} lecciones atómicas en ${activeStageCount} etapas conectadas por prerrequisitos (qué desbloquea qué) y aristas de cobertura implícita (qué fundamentos refuerza cada tema avanzado).`,
                 },
                 {
                   num: '02',
@@ -381,7 +396,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <div>
                 <div className="text-[11px] font-mono font-bold text-brand-700">
                   L{String(drawerNode.order).padStart(2, '0')} · ETAPA {drawerNode.stage}{' '}
-                  {drawerNode.stage === 1 ? 'FUNDAMENTOS' : 'CORE PYTHON'}
+                  {drawerNode.stage === 1
+                    ? 'FUNDAMENTOS'
+                    : drawerNode.stage === 2
+                      ? 'CORE PYTHON'
+                      : 'PYTHON IDIOMÁTICO'}
                 </div>
                 <h3 className="text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">
                   {drawerNode.title}

@@ -155,6 +155,46 @@ DIAGNOSTIC_CATALOG = {
         "Esta lección evalúa el uso de conjuntos (set)",
         "Usa un `set` (`set(...)` o `{...}`) para aprovechar unicidad y operaciones de conjuntos."
     ),
+    "BARE_OR_BROAD_EXCEPT": (
+        "Evita capturar excepciones de forma demasiado amplia (`except:` o `except Exception:`)",
+        "Capturar todas las excepciones oculta errores de programación reales (`NameError`, `TypeError`, etc.). Captura únicamente las excepciones específicas esperadas (por ejemplo `except ValueError:` o `except (KeyError, TypeError):`)."
+    ),
+    "AST_REQUIRED_LIST_COMP": (
+        "Esta lección evalúa el uso de una list comprehension",
+        "Resuelve la transformación/filtrado usando una list comprehension `[expr for item in seq ...]`."
+    ),
+    "AST_REQUIRED_DICT_COMP": (
+        "Esta lección evalúa el uso de una dict comprehension",
+        "Construye el diccionario usando una dict comprehension `{k: v for ...}`."
+    ),
+    "AST_REQUIRED_SET_COMP": (
+        "Esta lección evalúa el uso de una set comprehension",
+        "Construye el conjunto usando una set comprehension `{expr for ...}`."
+    ),
+    "AST_REQUIRED_LAMBDA": (
+        "Esta lección evalúa el uso de una función lambda",
+        "Usa una función anónima `lambda ...:` como clave de ordenamiento o transformación."
+    ),
+    "AST_REQUIRED_TRY": (
+        "Esta lección evalúa manejo de excepciones con try / except",
+        "Protege la operación riesgosa con un bloque `try / except` específico."
+    ),
+    "AST_REQUIRED_WITH": (
+        "Esta lección evalúa el uso de un context manager con with",
+        "Usa `with ... as ...:` para gestionar y cerrar el recurso automáticamente."
+    ),
+    "AST_REQUIRED_STAR_ARGS": (
+        "Esta lección evalúa el uso de *args o **kwargs",
+        "Declara parámetros variádicos (`*args` y/o `**kwargs`) en la firma de la función."
+    ),
+    "EXPECTED_EXCEPTION_NOT_RAISED": (
+        "Se esperaba que tu función lanzara una excepción",
+        "Para este caso de entrada inválida, la función debe validar los datos y lanzar la excepción pedida con `raise` en lugar de devolver un valor."
+    ),
+    "WRONG_EXCEPTION_TYPE": (
+        "Se lanzó un tipo de excepción distinto al esperado",
+        "Tu función lanzó un error, pero no es el tipo de excepción especificado en el enunciado."
+    ),
     "AST_FORBIDDEN_CONSTRUCT": (
         "Usaste un constructo no permitido en este ejercicio",
         "Este ejercicio busca practicar los fundamentos de esta etapa sin recurrir a ese constructo."
@@ -200,6 +240,10 @@ def _values_equal(
     if _top_level and isinstance(expected, int) and isinstance(actual, float):
         return False
     if isinstance(expected, list) and isinstance(actual, list):
+        if len(expected) != len(actual):
+            return False
+        return all(_values_equal(a, e, approx, "any", False) for a, e in zip(actual, expected))
+    if not _top_level and isinstance(expected, list) and isinstance(actual, tuple):
         if len(expected) != len(actual):
             return False
         return all(_values_equal(a, e, approx, "any", False) for a, e in zip(actual, expected))
@@ -327,6 +371,16 @@ def _check_ast_blocking(
                         title, expl = DIAGNOSTIC_CATALOG["EQUALITY_WITH_NONE"]
                         return "EQUALITY_WITH_NONE", title, expl, getattr(node, "lineno", None)
 
+    # 9. Bare `except:` or overly broad `except Exception:` when rule is active
+    if ast_rules.get("forbidBareExcept"):
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ExceptHandler):
+                is_bare = node.type is None
+                is_broad = isinstance(node.type, ast.Name) and node.type.id in {"Exception", "BaseException"}
+                if is_bare or is_broad:
+                    title, expl = DIAGNOSTIC_CATALOG["BARE_OR_BROAD_EXCEPT"]
+                    return "BARE_OR_BROAD_EXCEPT", title, expl, getattr(node, "lineno", None)
+
     forbidden = set(ast_rules.get("forbidden") or [])
     if forbidden:
         for n in ast.walk(tree):
@@ -378,10 +432,43 @@ def _check_ast_pedagogical(tree: ast.AST, ast_rules: dict[str, Any]) -> tuple[st
         return "AST_REQUIRED_ZIP", title, expl, None
 
     if ast_rules.get("requireSet"):
-        has_set = any(isinstance(n, ast.Set) for n in ast.walk(tree)) or _has_call(tree, "set")
+        has_set = any(isinstance(n, (ast.Set, ast.SetComp)) for n in ast.walk(tree)) or _has_call(tree, "set")
         if not has_set:
             title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_SET"]
             return "AST_REQUIRED_SET", title, expl, None
+
+    if ast_rules.get("requireListComp") and not any(isinstance(n, ast.ListComp) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_LIST_COMP"]
+        return "AST_REQUIRED_LIST_COMP", title, expl, None
+
+    if ast_rules.get("requireDictComp") and not any(isinstance(n, ast.DictComp) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_DICT_COMP"]
+        return "AST_REQUIRED_DICT_COMP", title, expl, None
+
+    if ast_rules.get("requireSetComp") and not any(isinstance(n, ast.SetComp) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_SET_COMP"]
+        return "AST_REQUIRED_SET_COMP", title, expl, None
+
+    if ast_rules.get("requireLambda") and not any(isinstance(n, ast.Lambda) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_LAMBDA"]
+        return "AST_REQUIRED_LAMBDA", title, expl, None
+
+    if ast_rules.get("requireTry") and not any(isinstance(n, ast.Try) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_TRY"]
+        return "AST_REQUIRED_TRY", title, expl, None
+
+    if ast_rules.get("requireWith") and not any(isinstance(n, ast.With) for n in ast.walk(tree)):
+        title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_WITH"]
+        return "AST_REQUIRED_WITH", title, expl, None
+
+    if ast_rules.get("requireStarArgs"):
+        has_star = any(
+            isinstance(n, ast.FunctionDef) and (n.args.vararg is not None or n.args.kwarg is not None)
+            for n in ast.walk(tree)
+        )
+        if not has_star:
+            title, expl = DIAGNOSTIC_CATALOG["AST_REQUIRED_STAR_ARGS"]
+            return "AST_REQUIRED_STAR_ARGS", title, expl, None
 
     if ast_rules.get("requireIsNone"):
         has_is = False
@@ -739,8 +826,11 @@ def grade_or_run(payload: dict[str, Any]) -> dict[str, Any]:
 
             snap_args = copy.deepcopy(c_args)
             snap_kwargs = copy.deepcopy(c_kwargs)
+            expected_raises = case.get("expectedRaises")
 
             buf = io.StringIO()
+            raised_exc: BaseException | None = None
+            actual: Any = None
             try:
                 with redirect_stdout(buf):
                     actual = fn(*c_args, **c_kwargs)
@@ -757,25 +847,77 @@ def grade_or_run(payload: dict[str, Any]) -> dict[str, Any]:
                         "caseResults": case_results,
                         "timedOut": True,
                     }
-                code, title, expl, lineno = _diagnose_runtime_exception(exc, ns)
-                runtime_diag = (code, title, expl, lineno)
-                case_results.append({
-                    "id": case["id"],
-                    "label": case["label"],
-                    "visible": bool(case.get("visible", True)),
-                    "passed": False,
-                    "inputsRepr": _format_case_inputs(case),
-                    "expectedRepr": _safe_repr(case.get("expected")),
-                    "actualRepr": f"{type(exc).__name__}: {exc}",
-                    "error": str(exc),
-                })
-                if idx == 0:
-                    combined_stdout = def_buf.getvalue() + buf.getvalue()
-                break
+                if expected_raises:
+                    raised_exc = exc
+                else:
+                    code, title, expl, lineno = _diagnose_runtime_exception(exc, ns)
+                    runtime_diag = (code, title, expl, lineno)
+                    case_results.append({
+                        "id": case["id"],
+                        "label": case["label"],
+                        "visible": bool(case.get("visible", True)),
+                        "passed": False,
+                        "inputsRepr": _format_case_inputs(case),
+                        "expectedRepr": _format_expected_repr(case.get("expected"), return_type),
+                        "actualRepr": f"{type(exc).__name__}: {exc}",
+                        "error": str(exc),
+                    })
+                    if idx == 0:
+                        combined_stdout = def_buf.getvalue() + buf.getvalue()
+                    break
 
             out_text = buf.getvalue()
             if idx == 0:
                 combined_stdout = def_buf.getvalue() + out_text
+
+            if expected_raises:
+                if raised_exc is not None and type(raised_exc).__name__ == expected_raises:
+                    case_results.append({
+                        "id": case["id"],
+                        "label": case["label"],
+                        "visible": bool(case.get("visible", True)),
+                        "passed": True,
+                        "inputsRepr": _format_case_inputs(case),
+                        "expectedRepr": f"raises {expected_raises}",
+                        "actualRepr": f"raises {type(raised_exc).__name__}",
+                    })
+                elif raised_exc is not None:
+                    title, expl = DIAGNOSTIC_CATALOG["WRONG_EXCEPTION_TYPE"]
+                    runtime_diag = (
+                        "WRONG_EXCEPTION_TYPE",
+                        title,
+                        f"Se esperaba `{expected_raises}`, pero tu función lanzó `{type(raised_exc).__name__}: {raised_exc}`.",
+                        None,
+                    )
+                    case_results.append({
+                        "id": case["id"],
+                        "label": case["label"],
+                        "visible": bool(case.get("visible", True)),
+                        "passed": False,
+                        "inputsRepr": _format_case_inputs(case),
+                        "expectedRepr": f"raises {expected_raises}",
+                        "actualRepr": f"raises {type(raised_exc).__name__}",
+                    })
+                    break
+                else:
+                    title, expl = DIAGNOSTIC_CATALOG["EXPECTED_EXCEPTION_NOT_RAISED"]
+                    runtime_diag = (
+                        "EXPECTED_EXCEPTION_NOT_RAISED",
+                        title,
+                        f"{expl} En '{case['label']}' se esperaba lanzar `{expected_raises}`, pero retornaste `{_safe_repr(actual)}`.",
+                        None,
+                    )
+                    case_results.append({
+                        "id": case["id"],
+                        "label": case["label"],
+                        "visible": bool(case.get("visible", True)),
+                        "passed": False,
+                        "inputsRepr": _format_case_inputs(case),
+                        "expectedRepr": f"raises {expected_raises}",
+                        "actualRepr": f"{_safe_repr(actual)} (no lanzó {expected_raises})",
+                    })
+                    break
+                continue
 
             mutated = check_immutability and (c_args != snap_args or c_kwargs != snap_kwargs)
             if mutated:

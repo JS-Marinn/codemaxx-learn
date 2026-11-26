@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  AtSign,
   CheckCircle2,
   Cloud,
   Database,
   Loader2,
   Lock,
-  Mail,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -22,15 +22,15 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
-  initialMode = 'register',
+  initialMode = 'login',
   backendOnline,
   hasGuestProgress,
   onClose,
   onAuthenticated,
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [syncGuest, setSyncGuest] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -51,8 +51,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const user =
         mode === 'register'
-          ? await registerAccount({ email, displayName, password })
-          : await loginAccount({ email, password });
+          ? await registerAccount({
+              username,
+              displayName: displayName.trim() || undefined,
+              password,
+            })
+          : await loginAccount({ username, password });
       onAuthenticated(user, hasGuestProgress && syncGuest);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -82,10 +86,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>CUENTA CODEMAXX</span>
             </div>
             <h2 className="text-xl font-extrabold text-slate-900 mt-1">
-              {mode === 'register' ? 'Crea tu cuenta gratuita' : 'Inicia sesión'}
+              {mode === 'register' ? 'Crea tu cuenta' : 'Inicia sesión'}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Guarda tu progreso, rachas y repasos en todos tus cursos en la base de datos SQLite.
+              Sin correo obligatorio: solo elige un usuario y contraseña para guardar tu progreso en SQLite.
             </p>
           </div>
           <button
@@ -103,20 +107,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                setMode('register');
-                setError(null);
-              }}
-              className={`py-2 rounded-lg transition-all ${
-                mode === 'register'
-                  ? 'bg-white text-brand-700 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Crear cuenta
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 setMode('login');
                 setError(null);
               }}
@@ -128,6 +118,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             >
               Iniciar sesión
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError(null);
+              }}
+              className={`py-2 rounded-lg transition-all ${
+                mode === 'register'
+                  ? 'bg-white text-brand-700 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Crear cuenta
+            </button>
           </div>
         </div>
 
@@ -138,45 +142,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div>
                 <div className="font-semibold">Servidor de cuentas no detectado</div>
                 <p className="text-amber-800/90 mt-0.5 leading-relaxed">
-                  Ejecuta <code className="font-mono bg-amber-100 px-1 rounded">npm run dev</code> para levantar frontend + backend Node/SQLite juntos. Mientras tanto puedes practicar en modo invitado local.
+                  Ejecuta <code className="font-mono bg-amber-100 px-1 rounded">npm run dev</code> para levantar frontend + backend Node/SQLite juntos.
                 </p>
               </div>
             </div>
           )}
 
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 block">Usuario</label>
+            <div className="relative">
+              <AtSign className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                required
+                minLength={3}
+                maxLength={30}
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="ej. usuario123"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+              />
+            </div>
+          </div>
+
           {mode === 'register' && (
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 block">Nombre</label>
+              <label className="text-xs font-semibold text-slate-700 block">
+                Nombre visible <span className="text-slate-400 font-normal">(opcional)</span>
+              </label>
               <div className="relative">
                 <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  required
-                  minLength={2}
                   maxLength={40}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Tu nombre o alias"
+                  placeholder="Si lo dejas vacío se usará tu usuario"
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                 />
               </div>
             </div>
           )}
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 block">Correo electrónico</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-              />
-            </div>
-          </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-700 block">Contraseña</label>
@@ -186,6 +193,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="password"
                 required
                 minLength={6}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'register' ? 'Mínimo 6 caracteres' : '••••••••'}

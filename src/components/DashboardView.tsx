@@ -80,7 +80,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [modalNodeId, setModalNodeId] = useState<string | null>(null);
   const [modalSynthId, setModalSynthId] = useState<string | null>(null);
   const [hoveredTileId, setHoveredTileId] = useState<string | null>(null);
-  const [activeSynthStage, setActiveSynthStage] = useState<1 | 2>(1);
+  const [activeSynthStage, setActiveSynthStage] = useState<1 | 2 | 3>(1);
 
   // Close lesson modal with Escape key
   useEffect(() => {
@@ -131,14 +131,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     attempts.filter((a) => a.passed && a.conceptId.endsWith('-synthesis')).map((a) => a.problemId)
   );
 
+  const stageName = (s: number) =>
+    s === 1 ? 'Fundamentos' : s === 2 ? 'Core Python' : 'Python Idiomático';
+
   const stage1Nodes = nodes.filter((n) => n.stage === 1);
   const stage2Nodes = nodes.filter((n) => n.stage === 2);
+  const stage3Nodes = nodes.filter((n) => n.stage === 3);
   const stage1Mastered = stage1Nodes.filter((n) => states[n.id]?.status === 'mastered').length;
   const stage2Mastered = stage2Nodes.filter((n) => states[n.id]?.status === 'mastered').length;
+  const stage3Mastered = stage3Nodes.filter((n) => states[n.id]?.status === 'mastered').length;
 
   const stage1Synth = synthesisProblems.filter((p) => p.conceptId === 'stage1-synthesis');
   const stage2Synth = synthesisProblems.filter((p) => p.conceptId === 'stage2-synthesis');
-  const displayedSynth = activeSynthStage === 1 ? stage1Synth : stage2Synth;
+  const stage3Synth = synthesisProblems.filter((p) => p.conceptId === 'stage3-synthesis');
+  const displayedSynth =
+    activeSynthStage === 1 ? stage1Synth : activeSynthStage === 2 ? stage2Synth : stage3Synth;
   const displayedSynthSolved = displayedSynth.filter((p) => solvedSynthesisSet.has(p.id)).length;
 
   const hoveredNode = hoveredTileId ? nodes.find((n) => n.id === hoveredTileId) ?? null : null;
@@ -172,7 +179,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {activeNode.title}
               </h1>
               <div className="text-xs font-medium text-slate-500 mt-1">
-                Etapa {activeNode.stage} · {activeNode.stage === 1 ? 'Fundamentos' : 'Core Python'} · L
+                Etapa {activeNode.stage} · {stageName(activeNode.stage)} · L
                 {String(activeNode.order).padStart(2, '0')}
               </div>
 
@@ -225,7 +232,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
              =============================================================== */}
           <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between transition-shadow hover:shadow-md">
             <div className="space-y-4">
-              {/* Etapa 1 & Etapa 2 Rows */}
+              {/* Etapa 1, 2 & 3 Rows */}
               {[
                 {
                   stage: 1 as const,
@@ -241,7 +248,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   list: stage2Nodes,
                   done: stage2Mastered,
                 },
-              ].map((tier) => (
+                {
+                  stage: 3 as const,
+                  label: 'ETAPA 3',
+                  sub: 'Python Idiomático',
+                  list: stage3Nodes,
+                  done: stage3Mastered,
+                },
+              ]
+                .filter((tier) => tier.list.length > 0)
+                .map((tier) => (
                 <div key={tier.stage}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
@@ -307,42 +323,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span className="text-slate-400 hidden sm:inline">· Clic para ver detalle</span>
                   </div>
                 ) : (
-                  <span className="text-slate-400">
-                    Pasa el cursor o haz clic en cualquier lección (L01–L30) para ver detalles y abrirla.
-                  </span>
-                )}
-              </div>
-
-              {/* Synthesis Row with Stage 1 / Stage 2 Switcher */}
-              <div className="pt-3.5 border-t border-slate-100">
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-pygold-700">
-                      SÍNTESIS
+                    <span className="text-slate-400">
+                      Pasa el cursor o haz clic en cualquier lección (L01–L{String(nodes.length).padStart(2, '0')}) para ver detalles y abrirla.
                     </span>
-                    <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
-                      <button
-                        onClick={() => setActiveSynthStage(1)}
-                        className={`px-2 py-0.5 rounded-md transition-all ${
-                          activeSynthStage === 1
-                            ? 'bg-white text-brand-800 shadow-xs'
-                            : 'text-slate-500 hover:text-slate-800'
-                        }`}
-                      >
-                        Etapa 1
-                      </button>
-                      <button
-                        onClick={() => setActiveSynthStage(2)}
-                        className={`px-2 py-0.5 rounded-md transition-all ${
-                          activeSynthStage === 2
-                            ? 'bg-white text-brand-800 shadow-xs'
-                            : 'text-slate-500 hover:text-slate-800'
-                        }`}
-                      >
-                        Etapa 2
-                      </button>
+                  )}
+                </div>
+
+                {/* Synthesis Row with Stage 1 / 2 / 3 Switcher */}
+                <div className="pt-3.5 border-t border-slate-100">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-pygold-700">
+                        SÍNTESIS
+                      </span>
+                      <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+                        {([1, 2, 3] as const).map((stNum) => (
+                          <button
+                            key={stNum}
+                            onClick={() => setActiveSynthStage(stNum)}
+                            className={`px-2 py-0.5 rounded-md transition-all ${
+                              activeSynthStage === stNum
+                                ? 'bg-white text-brand-800 shadow-xs'
+                                : 'text-slate-500 hover:text-slate-800'
+                            }`}
+                          >
+                            Etapa {stNum}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
                   <span className="text-xs font-mono font-semibold text-slate-400">
                     {displayedSynthSolved}/{displayedSynth.length}
                   </span>
@@ -497,7 +506,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                     TU PROGRESO
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 mt-0.5">Recorrido Etapas 1–2</h2>
+                  <h2 className="text-lg font-bold text-slate-900 mt-0.5">Recorrido Etapas 1–3</h2>
                 </div>
                 <span className="text-xs font-mono font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
                   {metrics.overallMasteryPct}% global
@@ -534,7 +543,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               {user ? (
                 <span className="text-emerald-700 font-medium">
-                  Sincronizado en SQLite · {user.email}
+                  Sincronizado en SQLite · @{user.username}
                 </span>
               ) : (
                 <button
@@ -786,8 +795,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="px-6 py-5 bg-gradient-to-b from-brand-50/70 to-white border-b border-slate-100 flex items-start justify-between gap-4">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-brand-700">
-                  SÍNTESIS ETAPA {modalSynth.conceptId === 'stage2-synthesis' ? 2 : 1} ·{' '}
-                  {modalSynth.domain.replace('_', ' ')}
+                  SÍNTESIS ETAPA{' '}
+                  {modalSynth.conceptId === 'stage3-synthesis'
+                    ? 3
+                    : modalSynth.conceptId === 'stage2-synthesis'
+                      ? 2
+                      : 1}{' '}
+                  · {modalSynth.domain.replace('_', ' ')}
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 mt-1 leading-snug">
                   {modalSynth.title}
@@ -806,7 +820,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </p>
               <div className="text-xs text-slate-400">
                 Reto integrador: refuerza automáticamente múltiples conceptos de la Etapa{' '}
-                {modalSynth.conceptId === 'stage2-synthesis' ? 2 : 1} al aprobarlo.
+                {modalSynth.conceptId === 'stage3-synthesis'
+                  ? 3
+                  : modalSynth.conceptId === 'stage2-synthesis'
+                    ? 2
+                    : 1}{' '}
+                al aprobarlo.
               </div>
             </div>
             <div className="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2.5">

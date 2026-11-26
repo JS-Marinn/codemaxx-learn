@@ -48,8 +48,8 @@ export const COURSES: CourseDefinition[] = [
         stage: 3,
         label: 'Etapa 3',
         subtitle: 'Python Idiomático',
-        status: 'coming_soon',
-        description: 'Comprehensions, generadores, lambdas, sorting con key, manejo de excepciones y librerías estándar.',
+        status: 'active',
+        description: 'Datos anidados, comprehensions, sorted/lambda multi-criterio, any/all, tablas de despacho, *args/**kwargs, excepciones y CSV/JSON.',
         plannedLessons: 14,
       },
       {

@@ -10,7 +10,7 @@ Plataforma web interactiva **multi-curso** para aprender programación con rigor
 
 | Curso | Estado | Runtime | Contenido implementado | Plan total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Python Profesional** (`python`) | **Activo** | CPython 3.12 WebAssembly (Pyodide) | **2 etapas · 30 lecciones · 60 predicciones · 192 ejercicios** (180 de lección + 12 de síntesis) | 5 etapas · 70 lecciones |
+| **Python Profesional** (`python`) | **Activo** | CPython 3.12 WebAssembly (Pyodide) | **3 etapas · 44 lecciones · 88 predicciones · 282 ejercicios** (264 de lección + 18 de síntesis) | 5 etapas · 70 lecciones |
 | **SQL Analítico & Modelado** (`sql`) | Planificado | SQLite 3 WASM | Registrado en catálogo y BD multi-curso | 3 etapas · 42 lecciones |
 | **JavaScript & TypeScript** (`javascript`) | Planificado | Web Worker JS/TS Sandbox | Registrado en catálogo y BD multi-curso | 3 etapas · 44 lecciones |
 | **Git & Flujos de Ingeniería** (`git`) | Planificado | Simulador DAG Git | Registrado en catálogo y BD multi-curso | 3 etapas · 26 lecciones |
@@ -21,7 +21,7 @@ Plataforma web interactiva **multi-curso** para aprender programación con rigor
 
 - **Catálogo multi-curso (`Cursos`)**: Arquitectura basada en registro (`src/courses/registry.ts`) donde el progreso, los intentos, las rachas, el temario y los borradores se aíslan por `courseId`.
 - **Cuentas de usuario + modo invitado sin fricción**:
-  - **Con cuenta** (Node.js + Express + SQLite vía `sql.js`): registro/login real con contraseñas hasheadas con `crypto.scryptSync` + salt aleatorio, sesiones `HttpOnly` persistentes y sincronización automática del progreso local cuando un invitado crea una cuenta.
+  - **Con cuenta** (Node.js + Express + SQLite vía `sql.js`): registro/login con **usuario y contraseña** (sin requerir correo), contraseñas hasheadas con `crypto.scryptSync` + salt aleatorio, sesiones `HttpOnly` persistentes y sincronización automática del progreso local cuando un invitado crea una cuenta. Al arrancar el servidor se crea automáticamente una cuenta de prueba (`usuario123` / `usuario123`).
   - **Sin cuenta (modo invitado)**: funciona de inmediato en el navegador mediante IndexedDB (`Dexie`), con exportación e importación de respaldos `.json`.
 - **Ejecución real en el navegador (cero costo de cómputo en servidor)**:
   - El curso de Python ejecuta CPython real dentro de un Web Worker con interrupción por `SharedArrayBuffer` ante bucles infinitos.
@@ -31,7 +31,7 @@ Plataforma web interactiva **multi-curso** para aprender programación con rigor
   - **BKT (Bayesian Knowledge Tracing)**: actualiza la confianza de dominio tras cada intento; exige ≥ 90% y al menos 2 soluciones limpias distintas para consolidar una lección.
   - **FSRS (Repetición Espaciada)**: calcula la curva de retención $R(t)$ por lección y agenda repasos antes de caer bajo 85%.
   - **FIRe (Repaso Implícito Fraccional)**: aprobar ejercicios avanzados o retos de síntesis acredita repaso implícito hacia sus prerrequisitos para evitar avalanchas de repasos.
-  - **Bloqueo al consultar solución (Lockout)** y **Test de Nivel Adaptativo** (6 puntos de control para saltar bloques ya dominados).
+  - **Bloqueo al consultar solución (Lockout)** y **Test de Nivel Adaptativo** (8 puntos de control para saltar bloques ya dominados hasta la Etapa 3).
 - **Reglas estrictas de calidad curricular (CI)**:
   - Código, identificadores y tokens de dominio en **inglés idiomático**; interfaz, explicaciones y diagnósticos en **español natural**.
   - **Cero spoilers** en `starterCode` y **cero fugas de constructos futuros** (verificado automáticamente por AST en CPython).
@@ -67,7 +67,7 @@ Abre **`http://localhost:5173`** en tu navegador.
 | `npm run dev` | Inicia simultáneamente el servidor API (`:3001`) y el frontend Vite (`:5173` con proxy `/api`). |
 | `npm run dev:web` | Inicia solo el frontend Vite (`:5173`) en modo invitado local. |
 | `npm run dev:server` | Inicia solo el servidor backend Express + SQLite (`:3001`). |
-| `npm test` | Ejecuta toda la suite Vitest: motor cognitivo, API backend SQLite y los **192 ejercicios + 30 ejemplos + anti-soluciones** en CPython. |
+| `npm test` | Ejecuta toda la suite Vitest: motor cognitivo, API backend SQLite y los **282 ejercicios + 44 ejemplos + anti-soluciones** en CPython. |
 | `npm run build` | Compila TypeScript (`tsc -b`) y empaqueta la aplicación de producción (`dist/`). |
 | `npm start` | Sirve la API y (si `NODE_ENV=production` y existe `dist/`) la app completa desde un único proceso Node. |
 | `npm run setup:pyodide` | Copia los archivos núcleo de Pyodide desde `node_modules/pyodide` a `public/pyodide/`. |

@@ -8,7 +8,7 @@ export interface EncompassingEdge {
 export interface ConceptNode {
   id: string;
   order: number;
-  stage: 1 | 2;
+  stage: 1 | 2 | 3;
   title: string;
   shortTitle: string;
   summary: string;
@@ -37,6 +37,8 @@ export interface ProblemCase {
   /** Optional keyword args for function-mode problems */
   callKwargs?: Record<string, unknown>;
   expected: unknown;
+  /** Optional exception class name expected to be raised by the function (e.g. 'ValueError') */
+  expectedRaises?: string;
   approx?: boolean;
   isZeroTrapCase?: boolean;
 }
@@ -56,6 +58,14 @@ export interface AstRules {
   requireZip?: boolean;
   requireSet?: boolean;
   forbidMutableDefault?: boolean;
+  requireListComp?: boolean;
+  requireDictComp?: boolean;
+  requireSetComp?: boolean;
+  requireLambda?: boolean;
+  requireTry?: boolean;
+  requireWith?: boolean;
+  requireStarArgs?: boolean;
+  forbidBareExcept?: boolean;
 }
 
 export interface AntiSolutionSpec {

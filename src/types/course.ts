@@ -42,7 +42,7 @@ export interface CourseDefinition {
 
 export interface AuthUser {
   id: string;
-  email: string;
+  username: string;
   displayName: string;
   avatarColor: string;
   createdAt: number;

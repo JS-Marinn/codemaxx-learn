@@ -9,16 +9,18 @@ import {
   ALL_SYNTHESIS_PROBLEMS,
   STAGE1_NODES,
   STAGE2_NODES,
+  STAGE3_NODES,
 } from './index';
 
-describe('PyMaxx Stage 1 + Stage 2 Curriculum Rigor & Python CI Gate', () => {
-  it('has a valid acyclic knowledge graph covering all 30 lessons (14 Stage 1 + 16 Stage 2)', () => {
+describe('CodeMaxx Python Stages 1–3 Curriculum Rigor & Python CI Gate', () => {
+  it('has a valid acyclic knowledge graph covering all 44 lessons (14 S1 + 16 S2 + 14 S3)', () => {
     expect(STAGE1_NODES).toHaveLength(14);
     expect(STAGE2_NODES).toHaveLength(16);
-    expect(ALL_NODES).toHaveLength(30);
-    expect(ALL_LESSONS).toHaveLength(30);
-    expect(ALL_SYNTHESIS_PROBLEMS).toHaveLength(12);
-    expect(ALL_PROBLEMS).toHaveLength(192);
+    expect(STAGE3_NODES).toHaveLength(14);
+    expect(ALL_NODES).toHaveLength(44);
+    expect(ALL_LESSONS).toHaveLength(44);
+    expect(ALL_SYNTHESIS_PROBLEMS).toHaveLength(18);
+    expect(ALL_PROBLEMS).toHaveLength(282);
 
     const check = validateConceptGraph(ALL_NODES);
     expect(check.errors).toEqual([]);
@@ -37,7 +39,7 @@ describe('PyMaxx Stage 1 + Stage 2 Curriculum Rigor & Python CI Gate', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('passes 100% of solutions (192), anti-solutions, worked examples (30), spoiler checks and AST leak checks in CPython', () => {
+  it('passes 100% of solutions (282), anti-solutions, worked examples (44), spoiler checks and AST leak checks in CPython', () => {
     const scriptPath = path.resolve(process.cwd(), 'scripts', 'validate-curriculum.py');
     const stageByConcept = Object.fromEntries(ALL_NODES.map((n) => [n.id, n.stage]));
     const payload = JSON.stringify({
@@ -49,7 +51,7 @@ describe('PyMaxx Stage 1 + Stage 2 Curriculum Rigor & Python CI Gate', () => {
     const proc = spawnSync('python', [scriptPath], {
       input: payload,
       encoding: 'utf-8',
-      maxBuffer: 20 * 1024 * 1024,
+      maxBuffer: 25 * 1024 * 1024,
     });
 
     if (proc.stderr) {
@@ -59,8 +61,8 @@ describe('PyMaxx Stage 1 + Stage 2 Curriculum Rigor & Python CI Gate', () => {
     const report = JSON.parse(proc.stdout);
     expect(report.failures, JSON.stringify(report, null, 2)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.passedSolutions).toBe(192);
-    expect(report.passedWorkedExamples).toBe(30);
-    expect(report.passedAntiSolutions).toBeGreaterThanOrEqual(24);
+    expect(report.passedSolutions).toBe(282);
+    expect(report.passedWorkedExamples).toBe(44);
+    expect(report.passedAntiSolutions).toBeGreaterThanOrEqual(35);
   });
 });

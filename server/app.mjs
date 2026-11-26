@@ -7,8 +7,8 @@ import {
   extractSessionToken,
   getUserBySessionToken,
   hashPassword,
-  isValidEmail,
-  normalizeEmail,
+  isValidUsername,
+  normalizeUsername,
   pickAvatarColor,
   setSessionCookie,
   verifyPassword,
@@ -152,33 +152,36 @@ export function createApp(db) {
 
   // --- Auth Routes ---
   app.post('/api/auth/register', (req, res) => {
-    const email = normalizeEmail(req.body?.email);
+    const username = normalizeUsername(req.body?.username);
     const password = String(req.body?.password || '');
-    const displayName = String(req.body?.displayName || '').trim();
+    const rawDisplay = String(req.body?.displayName || '').trim();
+    const displayName = rawDisplay || username;
 
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+    if (!isValidUsername(username)) {
+      return res.status(400).json({
+        error: 'El usuario debe tener entre 3 y 30 caracteres (letras, números, punto, guion o guion bajo).',
+      });
     }
     if (displayName.length < 2 || displayName.length > 40) {
-      return res.status(400).json({ error: 'Tu nombre debe tener entre 2 y 40 caracteres.' });
+      return res.status(400).json({ error: 'Tu nombre visible debe tener entre 2 y 40 caracteres.' });
     }
     if (password.length < 6) {
       return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres.' });
     }
 
-    const existing = db.queryOne('SELECT id FROM users WHERE email = ?', [email]);
+    const existing = db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
     if (existing) {
-      return res.status(409).json({ error: 'Ya existe una cuenta registrada con ese correo.' });
+      return res.status(409).json({ error: 'Ese nombre de usuario ya está registrado.' });
     }
 
     const userId = crypto.randomUUID();
-    const avatarColor = pickAvatarColor(email);
+    const avatarColor = pickAvatarColor(username);
     const now = Date.now();
     const passwordHash = hashPassword(password);
 
     db.run(
-      'INSERT INTO users (id, email, display_name, password_hash, avatar_color, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [userId, email, displayName, passwordHash, avatarColor, now]
+      'INSERT INTO users (id, username, display_name, password_hash, avatar_color, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [userId, username, displayName, passwordHash, avatarColor, now]
     );
 
     const { rawToken } = createSession(db, userId);
@@ -187,7 +190,7 @@ export function createApp(db) {
     return res.status(201).json({
       user: {
         id: userId,
-        email,
+        username,
         displayName,
         avatarColor,
         createdAt: now,
@@ -196,19 +199,19 @@ export function createApp(db) {
   });
 
   app.post('/api/auth/login', (req, res) => {
-    const email = normalizeEmail(req.body?.email);
+    const username = normalizeUsername(req.body?.username);
     const password = String(req.body?.password || '');
 
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Ingresa tu correo y contraseña.' });
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Ingresa tu usuario y contraseña.' });
     }
 
     const row = db.queryOne(
-      'SELECT id, email, display_name, password_hash, avatar_color, created_at FROM users WHERE email = ?',
-      [email]
+      'SELECT id, username, display_name, password_hash, avatar_color, created_at FROM users WHERE username = ?',
+      [username]
     );
     if (!row || !verifyPassword(password, row.password_hash)) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
+      return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     }
 
     const { rawToken } = createSession(db, row.id);
@@ -217,7 +220,7 @@ export function createApp(db) {
     return res.json({
       user: {
         id: row.id,
-        email: row.email,
+        username: row.username,
         displayName: row.display_name,
         avatarColor: row.avatar_color,
         createdAt: Number(row.created_at),

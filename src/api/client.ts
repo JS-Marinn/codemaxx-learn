@@ -51,8 +51,8 @@ export async function fetchSession(): Promise<{ user: AuthUser | null; backendOn
 }
 
 export async function registerAccount(input: {
-  email: string;
-  displayName: string;
+  username: string;
+  displayName?: string;
   password: string;
 }): Promise<AuthUser> {
   const data = await requestJson<{ user: AuthUser }>('/api/auth/register', {
@@ -63,7 +63,7 @@ export async function registerAccount(input: {
 }
 
 export async function loginAccount(input: {
-  email: string;
+  username: string;
   password: string;
 }): Promise<AuthUser> {
   const data = await requestJson<{ user: AuthUser }>('/api/auth/login', {

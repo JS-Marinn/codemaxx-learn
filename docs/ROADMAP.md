@@ -4,39 +4,31 @@ Este documento registra con claridad **qué ya está terminado** y **qué falta 
 
 ---
 
-## Ya implementado (v0.2.0)
+## Ya implementado (v0.3.0)
 
 - [x] **Identidad multi-curso CodeMaxx** (paleta Índigo `#4F46E5` + Cian `#06B6D4`, tipografía `Space Grotesk` / `Inter` / `JetBrains Mono`, favicon y catálogo de cursos).
 - [x] **Registro multi-curso (`src/courses/registry.ts`)** con Python activo y rutas planificadas para SQL, JavaScript/TypeScript y Git.
-- [x] **Curso Python — Etapa 1 (L01–L14)** y **Etapa 2 (L15–L30)**: 30 lecciones, 60 micro-predicciones, 192 ejercicios (180 de lección + 12 de síntesis) y 6 puntos de control en el test de nivel.
-- [x] **Evaluador CPython en 4 capas (`python/harness.py`)**: modo script y modo función, chequeo de inmutabilidad, tipado estricto (`tuple`/`set`), trazador `Paso a paso` con `objectId`, y gate CI automatizado en `npm test`.
+- [x] **Curso Python — Etapa 1 (L01–L14), Etapa 2 (L15–L30) y Etapa 3 (L31–L44)**: 44 lecciones, 88 micro-predicciones, 282 ejercicios (264 de lección + 18 de síntesis) y 8 puntos de control en el test de nivel.
+- [x] **Evaluador CPython en 4 capas (`python/harness.py`)**: modo script y modo función, chequeo de inmutabilidad, tipado estricto (`tuple`/`set`), verificación de excepciones lanzadas (`expectedRaises`), detección de `except:`/`except Exception:` genéricos, trazador `Paso a paso` con `objectId`, y gate CI automatizado en `npm test`.
 - [x] **Motor cognitivo completo**: BKT, FSRS, FIRe, compresión de repasos, Lockout de solución y diagnósticos en español.
-- [x] **Cuentas de usuario + Backend Node.js & SQLite (`server/`)**: registro, login (`scrypt`), sesiones `HttpOnly`, aislamiento por usuario y por `courseId`, sincronización automática desde modo invitado y suite de pruebas de integración (`server/server.test.ts`).
+- [x] **Cuentas de usuario + Backend Node.js & SQLite (`server/`)**: registro/login con usuario y contraseña (sin correo, con cuenta demo `usuario123`/`usuario123`), hashing `scrypt`, sesiones `HttpOnly`, aislamiento por usuario y por `courseId`, sincronización automática desde modo invitado y suite de pruebas de integración (`server/server.test.ts`).
 
 ---
 
 ## Lo que falta por hacer
 
-### Prioridad 1 (P0) — Completar el curso de Python (Etapas 3, 4 y 5)
+### Prioridad 1 (P0) — Completar el curso de Python (Etapas 4 y 5)
 
-Actualmente Python cubre **30 de 70 lecciones** planificadas. Faltan **40 lecciones (L31–L70)** + **18 retos de síntesis**:
+Actualmente Python cubre **44 de 70 lecciones** planificadas. Faltan **26 lecciones (L45–L70)** + **12 retos de síntesis**:
 
-- [ ] **Etapa 3 — Python Idiomático y Manejo de Errores (L31–L44, 14 lecciones + 6 síntesis)**
-  - Comprehensions (`list`, `dict`, `set`) y expresiones generadoras.
-  - Ordenamiento personalizado con `key=` y `lambda`.
-  - Excepciones (`try`/`except`/`else`/`finally`, `raise` y excepciones personalizadas).
-  - Empaquetado variádico (`*args`, `**kwargs`) y módulos estándar (`collections`, `itertools`, `datetime`).
-  - Actualizar `FORBIDDEN_STAGE3_NODES` en `scripts/validate-curriculum.py` y desbloquear `ListComp`/`Try`/`Lambda` a partir de Etapa 3.
-- [ ] **Etapa 4 — Diseño, POO, Archivos y Testing (L45–L58, 14 lecciones + 6 síntesis)**
-  - Clases, métodos, `__init__`, `__repr__`, encapsulamiento y `@dataclass`.
-  - Composición vs herencia y protocolos/interfaces.
-  - Lectura/escritura de archivos virtuales en memoria (`io.StringIO` / FS virtual Pyodide), JSON y CSV.
-  - Type hints modernos y pruebas unitarias básicas.
-- [ ] **Etapa 5 — Python Avanzado y Arquitectura (L59–L70, 12 lecciones + 6 síntesis)**
-  - Iteradores y generadores con `yield`.
-  - Closures y decoradores (`functools.wraps`).
-  - Context managers (`with`, `__enter__`/`__exit__`, `contextlib`).
-  - Complejidad algorítmica práctica, memoización (`lru_cache`) y refactorización de pipelines reales.
+- [ ] **Etapa 4 — Librería Estándar, Iteradores, Tipado y POO Moderna (L45–L58, 14 lecciones + 6 síntesis)**
+  - `collections` (`Counter`, `defaultdict`, `deque`), `datetime`/`timedelta`, expresiones regulares (`re`).
+  - Iteradores y generadores (`yield`), `itertools`, closures y decoradores (`functools.wraps`, `@cache`).
+  - Clases, `__init__`, `@property`, `@dataclass`, dunder methods, composición/`Protocol`, type hints y context managers personalizados.
+- [ ] **Etapa 5 — Python Avanzado, Testing y Debugging de Producción (L59–L70, 12 lecciones + 6 síntesis)**
+  - Precisión decimal (`Decimal`), recursión y memoización, complejidad práctica de operaciones built-in.
+  - Jerarquías de excepciones de dominio, separación de lógica pura y efectos secundarios, testing unitario y refactorización.
+  - Integración ETL resiliente, agregador de logs/sesiones, máquina de estados (`Enum`) y capstone de producción.
 
 ### Prioridad 2 (P1) — Activar los siguientes cursos multi-lenguaje
 

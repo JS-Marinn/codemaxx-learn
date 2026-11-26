@@ -326,9 +326,11 @@ export const LearnWorkspace: React.FC<LearnWorkspaceProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 flex-shrink-0">
               {mode === 'synthesis'
-                ? problem.conceptId === 'stage2-synthesis'
-                  ? 'SÍNTESIS · E2'
-                  : 'SÍNTESIS · E1'
+                ? problem.conceptId === 'stage3-synthesis'
+                  ? 'SÍNTESIS · E3'
+                  : problem.conceptId === 'stage2-synthesis'
+                    ? 'SÍNTESIS · E2'
+                    : 'SÍNTESIS · E1'
                 : `ETAPA ${node?.stage ?? 1}`}
             </span>
             <span className="text-slate-300">·</span>
@@ -525,8 +527,14 @@ export const LearnWorkspace: React.FC<LearnWorkspaceProps> = ({
                             <td className="px-3 py-2 text-slate-600 break-all">
                               {formatCaseInputsLabel(c, problem.entryPoint)}
                             </td>
-                            <td className="px-3 py-2 font-semibold text-brand-700 break-all">
-                              {formatPyVal(c.expected, problem.returnType)}
+                            <td
+                              className={`px-3 py-2 font-semibold break-all ${
+                                c.expectedRaises ? 'text-rose-700' : 'text-brand-700'
+                              }`}
+                            >
+                              {c.expectedRaises
+                                ? `raises ${c.expectedRaises}`
+                                : formatPyVal(c.expected, problem.returnType)}
                             </td>
                           </tr>
                         ))}
@@ -789,7 +797,7 @@ export const LearnWorkspace: React.FC<LearnWorkspaceProps> = ({
 
         {/* Active Preview Case Switcher Strip */}
         <div className="px-4 py-1.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2 text-[11px] flex-shrink-0">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
             {visibleCases.map((c, idx) => (
               <button
                 key={c.id}

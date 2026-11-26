@@ -80,7 +80,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                     <UserCheck className="w-4 h-4 text-accent-300" />
                     <span>Progreso sincronizado</span>
                   </div>
-                  <div className="text-brand-200">{user.email}</div>
+                  <div className="text-brand-200 font-mono">@{user.username}</div>
                 </div>
               ) : (
                 <button
@@ -108,7 +108,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             <div>
               <h2 className="text-lg font-extrabold text-slate-900">Catálogo de Cursos</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                1 curso activo completo (Etapas 1–2) y 3 cursos en arquitectura modular listos para expandir.
+                1 curso activo completo (Etapas 1–3 · 44 lecciones) y 3 cursos en arquitectura modular listos para expandir.
               </p>
             </div>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">

@@ -7,7 +7,7 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
+  username TEXT NOT NULL UNIQUE,
   display_name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   avatar_color TEXT NOT NULL DEFAULT '#4F46E5',
@@ -94,6 +94,46 @@ async function getSqlJs() {
   return sqlJsPromise;
 }
 
+function migrateLegacyEmailUsers(db) {
+  const info = db.exec("PRAGMA table_info('users');");
+  if (!info.length) return false;
+  const columns = info[0].values.map((row) => String(row[1]));
+  if (columns.includes('username')) return false;
+  if (!columns.includes('email')) return false;
+
+  db.exec('PRAGMA foreign_keys = OFF;');
+  db.exec('BEGIN TRANSACTION;');
+  try {
+    db.exec(`
+      CREATE TABLE users_new (
+        id TEXT PRIMARY KEY,
+        username TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        avatar_color TEXT NOT NULL DEFAULT '#4F46E5',
+        created_at INTEGER NOT NULL
+      );
+      INSERT INTO users_new (id, username, display_name, password_hash, avatar_color, created_at)
+      SELECT id,
+             LOWER(CASE WHEN instr(email, '@') > 1 THEN substr(email, 1, instr(email, '@') - 1) ELSE email END),
+             display_name,
+             password_hash,
+             avatar_color,
+             created_at
+      FROM users;
+      DROP TABLE users;
+      ALTER TABLE users_new RENAME TO users;
+    `);
+    db.exec('COMMIT;');
+  } catch (err) {
+    db.exec('ROLLBACK;');
+    throw err;
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON;');
+  }
+  return true;
+}
+
 /**
  * Opens or creates a SQLite database backed by sql.js (pure WebAssembly SQLite 3,
  * zero native C++ build tools required) with atomic persistence to disk.
@@ -118,6 +158,7 @@ export async function openDatabase(dbPath) {
   }
 
   db.exec(SCHEMA_SQL);
+  const migrated = migrateLegacyEmailUsers(db);
 
   let inTransaction = false;
 
@@ -133,7 +174,7 @@ export async function openDatabase(dbPath) {
     }
   };
 
-  if (!isMemory && !fs.existsSync(dbPath)) {
+  if (!isMemory && (migrated || !fs.existsSync(dbPath))) {
     persist();
   }
 

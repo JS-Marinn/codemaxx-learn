@@ -306,7 +306,11 @@ export const App: React.FC = () => {
 
   const handleNextLearnProblem = useCallback(() => {
     if (isSynthesisMode) {
-      const stagePrefix = activeProblemId.startsWith('s2-') ? 'stage2-synthesis' : 'stage1-synthesis';
+      const stagePrefix = activeProblemId.startsWith('s3-')
+        ? 'stage3-synthesis'
+        : activeProblemId.startsWith('s2-')
+          ? 'stage2-synthesis'
+          : 'stage1-synthesis';
       const activePool = activeCourse.synthesisProblems.filter((p) => p.conceptId === stagePrefix);
       const pool = activePool.length > 0 ? activePool : activeCourse.synthesisProblems;
       const idx = pool.findIndex((p) => p.id === activeProblemId);
@@ -359,7 +363,11 @@ export const App: React.FC = () => {
   const handleSkipLearnProblem = useCallback(() => {
     let pool: ProblemSpec[];
     if (isSynthesisMode) {
-      const stagePrefix = activeProblemId.startsWith('s2-') ? 'stage2-synthesis' : 'stage1-synthesis';
+      const stagePrefix = activeProblemId.startsWith('s3-')
+        ? 'stage3-synthesis'
+        : activeProblemId.startsWith('s2-')
+          ? 'stage2-synthesis'
+          : 'stage1-synthesis';
       const filtered = activeCourse.synthesisProblems.filter((p) => p.conceptId === stagePrefix);
       pool = filtered.length > 0 ? filtered : activeCourse.synthesisProblems;
     } else {

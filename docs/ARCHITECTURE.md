@@ -98,7 +98,7 @@ Cada curso se declara como un `CourseDefinition` ([`src/types/course.ts`](../src
 
 ### Esquema relacional (`server/db.mjs`)
 
-- `users (id, email UNIQUE, display_name, password_hash, avatar_color, created_at)`
+- `users (id, username UNIQUE, display_name, password_hash, avatar_color, created_at)` — sin requerir correo electrónico.
 - `sessions (token_hash PK, user_id FK, created_at, expires_at)` — expiran a los 30 días.
 - `user_course_meta (user_id, course_id PK, streak_days, last_active_day, updated_at)`
 - `concept_states (user_id, course_id, concept_id PK, status, mastery_prob, stability_days, ...)`

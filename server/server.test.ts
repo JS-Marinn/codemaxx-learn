@@ -52,21 +52,21 @@ describe('CodeMaxx Node.js + SQLite Backend API', () => {
     const regA = await api('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        email: 'ana@codemaxx.dev',
+        username: 'ana_dev',
         displayName: 'Ana Dev',
         password: 'secret-password',
       }),
     });
     expect(regA.status).toBe(201);
-    expect(regA.body.user.email).toBe('ana@codemaxx.dev');
+    expect(regA.body.user.username).toBe('ana_dev');
     expect(regA.cookie).toContain('codemaxx_session=');
     const cookieA = regA.cookie!;
 
-    // Duplicate email rejected with 409
+    // Duplicate username rejected with 409
     const dup = await api('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        email: 'ANA@codemaxx.dev',
+        username: 'ANA_DEV',
         displayName: 'Other',
         password: 'secret-password',
       }),
@@ -154,12 +154,13 @@ describe('CodeMaxx Node.js + SQLite Backend API', () => {
     const regB = await api('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        email: 'bob@codemaxx.dev',
-        displayName: 'Bob',
-        password: 'another-password',
+        username: 'usuario123',
+        password: 'usuario123',
       }),
     });
     expect(regB.status).toBe(201);
+    expect(regB.body.user.username).toBe('usuario123');
+    expect(regB.body.user.displayName).toBe('usuario123');
     const cookieB = regB.cookie!;
 
     const progB = await api('/api/courses/python/progress', {}, cookieB);
@@ -232,15 +233,15 @@ describe('CodeMaxx Node.js + SQLite Backend API', () => {
     // 8. Login back with valid vs invalid password
     const badLogin = await api('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email: 'ana@codemaxx.dev', password: 'wrong' }),
+      body: JSON.stringify({ username: 'ana_dev', password: 'wrong' }),
     });
     expect(badLogin.status).toBe(401);
 
     const okLogin = await api('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email: 'ana@codemaxx.dev', password: 'secret-password' }),
+      body: JSON.stringify({ username: 'ana_dev', password: 'secret-password' }),
     });
     expect(okLogin.status).toBe(200);
-    expect(okLogin.body.user.email).toBe('ana@codemaxx.dev');
+    expect(okLogin.body.user.username).toBe('ana_dev');
   });
 });
