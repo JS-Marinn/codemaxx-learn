@@ -1,0 +1,16 @@
+{
+  "name": "CodeMaxx",
+  "short_name": "CodeMaxx",
+  "description": "Plataforma multi-curso interactiva con ejecución real en el navegador y motor cognitivo de dominio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fe",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
